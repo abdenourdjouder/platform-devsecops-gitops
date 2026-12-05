@@ -1,0 +1,142 @@
+include:
+  - local: ci-cd/templates/defaults.yml
+  - local: ci-cd/templates/validate.yml
+  - local: ci-cd/templates/build-test.yml
+
+stages:
+  - validate
+  - build
+  - test
+  - quality
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+validate:project:
+  extends: .validate
+
+build:frontend:
+  extends: .frontend-build
+
+build:backend:
+  extends: .backend-build
+
+test:frontend:
+  extends: .frontend-test
+
+test:backend:
+  extends: .backend-test
+
+
+test-kubernetes-access:
+  stage: test
+  image:
+    name: bitnami/kubectl:latest
+    entrypoint: [""]
+  script:
+    - echo "Checking GitLab Agent connection..."
+    - kubectl config get-contexts
+    - kubectl config use-context abdenourdjouder/cavom-devsecops-platform:cavom-local
+
+    - echo "Checking frontend permissions..."
+    - kubectl auth can-i get deployments -n cavom-frontend | grep -qx yes
+    - kubectl get deployments -n cavom-frontend
+
+    - echo "Checking backend permissions..."
+    - kubectl auth can-i get deployments -n cavom-backend | grep -qx yes
+    - kubectl get deployments -n cavom-backend
+
+    - echo "GitLab Agent Kubernetes access validated!"
+
+build-backend-image:
+  stage: build
+  image: docker:27.5.1-cli
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+  script:
+    - docker info
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build --pull -f application/backend/Dockerfile -t "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA" application/backend
+    - docker push "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
+
+build-frontend-image:
+  stage: build
+  image: docker:27.5.1-cli
+  services:
+    - name: docker:27.5.1-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+  script:
+    - docker info
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker build --pull -f application/frontend/Dockerfile -t "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA" application/frontend
+    - docker push "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA"
+
+trivy-backend:
+  stage: test
+  image:
+    name: aquasec/trivy:0.69.3
+    entrypoint: [""]
+  variables:
+    TRIVY_USERNAME: "$CI_REGISTRY_USER"
+    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"
+    TRIVY_AUTH_URL: "$CI_REGISTRY"
+  script:
+    - trivy image --exit-code 0 --severity HIGH,CRITICAL --format table "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
+
+trivy-frontend:
+  stage: test
+  image:
+    name: aquasec/trivy:0.69.3
+    entrypoint: [""]
+  variables:
+    TRIVY_USERNAME: "$CI_REGISTRY_USER"
+    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"
+    TRIVY_AUTH_URL: "$CI_REGISTRY"
+  script:
+    - trivy image --exit-code 0 --severity HIGH,CRITICAL --format table "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA"
+
+sonarqube-backend:
+  stage: quality
+  image:
+    name: bitnami/kubectl:latest
+    entrypoint: [""]
+  variables:
+    GIT_STRATEGY: fetch
+  script:
+    - echo "Connecting to Kubernetes through GitLab Agent..."
+    - kubectl config use-context abdenourdjouder/cavom-devsecops-platform:cavom-local
+    - kubectl auth can-i create jobs -n sonarqube | grep -qx yes
+    - kubectl auth can-i create secrets -n sonarqube | grep -qx yes
+    - echo "Launching Backend SonarQube analysis..."
+    - sh infrastructure/kubernetes/sonarqube/scripts/run-backend.sh
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
+
+sonarqube-frontend:
+  stage: quality
+  image:
+    name: bitnami/kubectl:latest
+    entrypoint: [""]
+  script:
+    - echo "Connecting to Kubernetes through GitLab Agent..."
+    - kubectl config use-context abdenourdjouder/cavom-devsecops-platform:cavom-local
+    - kubectl auth can-i create jobs -n sonarqube | grep -qx yes
+    - kubectl auth can-i create secrets -n sonarqube | grep -qx yes
+    - echo "Launching Frontend SonarQube analysis..."
+    - sh infrastructure/kubernetes/sonarqube/scripts/run-frontend.sh
+  rules:
+    - if: '$CI_COMMIT_BRANCH'
