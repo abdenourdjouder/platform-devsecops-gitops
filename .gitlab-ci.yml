@@ -2,11 +2,14 @@ include:
   - local: ci-cd/templates/defaults.yml
   - local: ci-cd/templates/validate.yml
   - local: ci-cd/templates/build-test.yml
+  - template: Security/SAST.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
 
 stages:
   - validate
   - build
   - test
+  - security
   - quality
 
 workflow:
@@ -39,15 +42,15 @@ test-kubernetes-access:
   script:
     - echo "Checking GitLab Agent connection..."
     - kubectl config get-contexts
-    - kubectl config use-context abdenourdjouder/cavom-devsecops-platform:cavom-local
+    - kubectl config use-context abdenourdjouder/platform-devsecops-gitops:platform-local
 
     - echo "Checking frontend permissions..."
-    - kubectl auth can-i get deployments -n cavom-frontend | grep -qx yes
-    - kubectl get deployments -n cavom-frontend
+    - kubectl auth can-i get deployments -n platform-frontend | grep -qx yes
+    - kubectl get deployments -n platform-frontend
 
     - echo "Checking backend permissions..."
-    - kubectl auth can-i get deployments -n cavom-backend | grep -qx yes
-    - kubectl get deployments -n cavom-backend
+    - kubectl auth can-i get deployments -n platform-backend | grep -qx yes
+    - kubectl get deployments -n platform-backend
 
     - echo "GitLab Agent Kubernetes access validated!"
 
@@ -86,7 +89,7 @@ build-frontend-image:
     - docker push "$CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA"
 
 trivy-backend:
-  stage: test
+  stage: security
   image:
     name: aquasec/trivy:0.69.3
     entrypoint: [""]
@@ -98,7 +101,7 @@ trivy-backend:
     - trivy image --exit-code 0 --severity HIGH,CRITICAL --format table "$CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA"
 
 trivy-frontend:
-  stage: test
+  stage: security
   image:
     name: aquasec/trivy:0.69.3
     entrypoint: [""]
@@ -118,7 +121,7 @@ sonarqube-backend:
     GIT_STRATEGY: fetch
   script:
     - echo "Connecting to Kubernetes through GitLab Agent..."
-    - kubectl config use-context abdenourdjouder/cavom-devsecops-platform:cavom-local
+    - kubectl config use-context abdenourdjouder/platform-devsecops-gitops:platform-local
     - kubectl auth can-i create jobs -n sonarqube | grep -qx yes
     - kubectl auth can-i create secrets -n sonarqube | grep -qx yes
     - echo "Launching Backend SonarQube analysis..."
@@ -133,10 +136,16 @@ sonarqube-frontend:
     entrypoint: [""]
   script:
     - echo "Connecting to Kubernetes through GitLab Agent..."
-    - kubectl config use-context abdenourdjouder/cavom-devsecops-platform:cavom-local
+    - kubectl config use-context abdenourdjouder/platform-devsecops-gitops:platform-local
     - kubectl auth can-i create jobs -n sonarqube | grep -qx yes
     - kubectl auth can-i create secrets -n sonarqube | grep -qx yes
     - echo "Launching Frontend SonarQube analysis..."
     - sh infrastructure/kubernetes/sonarqube/scripts/run-frontend.sh
   rules:
     - if: '$CI_COMMIT_BRANCH'
+
+sast:
+  stage: security
+
+secret_detection:
+  stage: security

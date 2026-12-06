@@ -22,10 +22,10 @@ variables:
   K8S_OVERLAY: infrastructure/kubernetes
   FRONTEND_DEPLOYMENT: frontend
   FRONTEND_CONTAINER: frontend
-  FRONTEND_NAMESPACE: cavom-frontend
+  FRONTEND_NAMESPACE: platform-frontend
   BACKEND_DEPLOYMENT: backend
   BACKEND_CONTAINER: backend
-  BACKEND_NAMESPACE: cavom-backend
+  BACKEND_NAMESPACE: platform-backend
 
 .node:
   image: docker.io/library/node:22.14.0-bookworm-slim
