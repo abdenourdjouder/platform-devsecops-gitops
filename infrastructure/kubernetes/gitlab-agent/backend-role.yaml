@@ -1,8 +1,8 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: cavom-deployer
-  namespace: cavom-backend
+  name: platform-demo-deployer
+  namespace: platform-backend
 rules:
   # Gestion des Deployments
   - apiGroups: ["apps"]

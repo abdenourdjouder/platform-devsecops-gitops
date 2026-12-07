@@ -64,7 +64,7 @@ spec:
               set -eu
               mvn -B clean verify \
                 org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
-                -Dsonar.projectKey=cavom-backend \
+                -Dsonar.projectKey=platform-backend \
                 -Dsonar.host.url=http://sonarqube-sonarqube.sonarqube.svc.cluster.local:9000
           env:
             - name: SONAR_TOKEN

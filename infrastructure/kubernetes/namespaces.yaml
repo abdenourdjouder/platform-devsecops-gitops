@@ -1,20 +1,20 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: cavom-frontend
+  name: platform-frontend
   labels:
-    cavom.dev/tier: frontend
+    platform-demo.dev/tier: frontend
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: cavom-backend
+  name: platform-backend
   labels:
-    cavom.dev/tier: backend
+    platform-demo.dev/tier: backend
 ---
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: cavom-database
+  name: platform-database
   labels:
-    cavom.dev/tier: database
+    platform-demo.dev/tier: database

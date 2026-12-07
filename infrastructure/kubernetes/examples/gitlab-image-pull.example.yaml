@@ -1,10 +1,10 @@
 # TEMPLATE ONLY: replace every PLACEHOLDER before use; never commit populated values.
-# Apply separately in both cavom-frontend and cavom-backend.
+# Apply separately in both platform-frontend and platform-backend.
 apiVersion: v1
 kind: Secret
 metadata:
   name: gitlab-regcred
-  namespace: cavom-frontend
+  namespace: platform-frontend
 type: kubernetes.io/dockerconfigjson
 stringData:
   .dockerconfigjson: >-
@@ -14,7 +14,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: gitlab-regcred
-  namespace: cavom-backend
+  namespace: platform-backend
 type: kubernetes.io/dockerconfigjson
 stringData:
   .dockerconfigjson: >-

@@ -2,14 +2,14 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: mysql-init-schema
-  namespace: cavom-database
+  namespace: platform-database
 data:
   01-schema.sql: |
-    CREATE DATABASE IF NOT EXISTS cavom
+    CREATE DATABASE IF NOT EXISTS platform_demo
       CHARACTER SET utf8mb4
       COLLATE utf8mb4_unicode_ci;
 
-    USE cavom;
+    USE platform_demo;
 
     CREATE TABLE IF NOT EXISTS members (
       id BIGINT NOT NULL AUTO_INCREMENT,

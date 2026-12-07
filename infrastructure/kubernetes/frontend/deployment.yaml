@@ -2,10 +2,10 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend
-  namespace: cavom-frontend
+  namespace: platform-frontend
   labels:
     app.kubernetes.io/name: frontend
-    app.kubernetes.io/part-of: cavom
+    app.kubernetes.io/part-of: platform-demo
 spec:
   replicas: 1
   revisionHistoryLimit: 3
@@ -21,8 +21,8 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: frontend
-        app.kubernetes.io/part-of: cavom
-        cavom.dev/tier: frontend
+        app.kubernetes.io/part-of: platform-demo
+        platform-demo.dev/tier: frontend
     spec:
       serviceAccountName: frontend
       automountServiceAccountToken: false
@@ -36,7 +36,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: frontend
-          image: registry.gitlab.com/cavom/platform/frontend:1.0.0
+          image: registry.gitlab.com/platform-demo/platform/frontend:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -44,7 +44,7 @@ spec:
               protocol: TCP
           env:
             - name: BACKEND_URL
-              value: http://backend.cavom-backend.svc.cluster.local:8080
+              value: http://backend.platform-backend.svc.cluster.local:8080
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:

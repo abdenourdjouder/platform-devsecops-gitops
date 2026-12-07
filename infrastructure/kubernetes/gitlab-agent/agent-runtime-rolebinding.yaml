@@ -1,13 +1,13 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: cavom-agent-runtime-binding
-  namespace: gitlab-agent-cavom-local
+  name: platform-agent-runtime-binding
+  namespace: gitlab-agent-platform-local
 subjects:
   - kind: ServiceAccount
-    name: cavom-local-agent
-    namespace: gitlab-agent-cavom-local
+    name: platform-local-agent
+    namespace: gitlab-agent-platform-local
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: cavom-agent-runtime
+  name: platform-agent-runtime

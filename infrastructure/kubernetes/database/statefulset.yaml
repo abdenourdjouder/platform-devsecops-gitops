@@ -2,10 +2,10 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: mysql
-  namespace: cavom-database
+  namespace: platform-database
   labels:
     app.kubernetes.io/name: mysql
-    app.kubernetes.io/part-of: cavom
+    app.kubernetes.io/part-of: platform-demo
 spec:
   serviceName: mysql
   replicas: 1
@@ -16,8 +16,8 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: mysql
-        app.kubernetes.io/part-of: cavom
-        cavom.dev/tier: database
+        app.kubernetes.io/part-of: platform-demo
+        platform-demo.dev/tier: database
     spec:
       serviceAccountName: mysql
       automountServiceAccountToken: false
@@ -40,7 +40,7 @@ spec:
               protocol: TCP
           env:
             - name: MYSQL_DATABASE
-              value: cavom
+              value: platform_demo
             - name: MYSQL_USER
               valueFrom:
                 secretKeyRef:
