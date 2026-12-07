@@ -6,7 +6,7 @@ umask 077
 : "${CI_JOB_TOKEN:?Missing CI_JOB_TOKEN}"
 : "${CI_PROJECT_PATH:?Missing CI_PROJECT_PATH}"
 : "${CI_COMMIT_SHA:?Missing CI_COMMIT_SHA}"
-: "${SONAR_TOKEN_FRONTEND:?Missing SONAR_TOKEN_FRONTEND}"
+: "${SONAR_TOKEN_PLATFORM_FRONTEND:?Missing SONAR_TOKEN_PLATFORM_FRONTEND}"
 : "${CI_JOB_ID:?Missing CI_JOB_ID}"
 
 NAMESPACE="sonarqube"
@@ -31,7 +31,7 @@ cleanup() {
 trap cleanup EXIT
 
 printf 'CI_JOB_TOKEN=%s\nSONAR_TOKEN=%s\n' \
-  "$CI_JOB_TOKEN" "$SONAR_TOKEN_FRONTEND" > "$TMP_DIR/secret.env"
+  "$CI_JOB_TOKEN" "$SONAR_TOKEN_PLATFORM_FRONTEND" > "$TMP_DIR/secret.env"
 
 kubectl create secret generic "$SECRET_NAME" \
   --namespace "$NAMESPACE" \
